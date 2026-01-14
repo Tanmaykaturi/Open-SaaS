@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-provisioner
+  labels:
+    app: {{ .Release.Name }}-provisioner
+spec:
+  type: {{ .Values.provisioner.service.type }}
+  ports:
+    - port: {{ .Values.provisioner.service.port }}
+      targetPort: {{ .Values.provisioner.service.targetPort }}
+      protocol: TCP
+      name: http
+  selector:
+    app: {{ .Release.Name }}-provisioner

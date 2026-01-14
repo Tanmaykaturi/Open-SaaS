@@ -1,0 +1,15 @@
+httpListenPort: 8100
+{{- if .Values.dgraph.HA.enabled }}
+graphQLAddr: http://dgraph-alpha-public:8080/graphql
+{{- else }}
+graphQLAddr: http://dgraph-public:8080/graphql
+{{- end }}
+cloneRepoOnce: {{ .Values.toolchain.cloneRepoOnce }}
+logLevel: {{ .Values.toolchain.logLevel }}
+ossSvc: http://34.27.35.35:8070
+ssdVuln: http://212.2.240.52:8900
+mobsfClentAddr: http://mobsf-service:8000
+otelAddr: localhost:4317
+otelInterval: {{ .Values.otel.interval }}
+sonarQubeCreated: {{ .Values.toolchain.fetchsonardata }}
+licenseGenSvc: http://ssd-license-generator:8080

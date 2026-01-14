@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-provisioner
+  labels:
+    app: {{ .Release.Name }}-provisioner
+spec:
+  replicas: {{ .Values.provisioner.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-provisioner
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-provisioner
+    spec:
+      serviceAccountName: {{ include "control-plane.fullname" . }}-provisioner
+      containers:
+        - name: provisioner
+          image: "{{ .Values.provisioner.image.repository }}:{{ .Values.provisioner.image.tag }}"
+          imagePullPolicy: {{ .Values.provisioner.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 4000
+              protocol: TCP

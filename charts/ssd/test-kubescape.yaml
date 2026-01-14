@@ -1,0 +1,78 @@
+ 
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubescape-service-test
+data:
+  kubescape-service.yaml: |
+    includeNamespaces:  #edit this to scan multiple namespaces
+      - elastic-agent
+    postResultAddress: https://opensaas-poc.ssd-uat.opsmx.org/webhook/api/v1/kubescape
+    postHealthStatus: https://opensaas-poc.ssd-uat.opsmx.org/gate/ssdservice/v1/kubescapeIntegration
+
+---
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: kubescapesecret-test
+type: Opaque
+stringData:
+  kubescapeJwtToken: eyJhbGciOiJSUzI1NiIsImtpZCI6ImNhZTA0YzI1LTJiZDktNDhhMC1hM2RhLTVjYjM0MjBjNzQ2ZSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJPcHNNeCIsImF1ZCI6WyJzc2Qub3BzbXguaW8iXSwiZXhwIjoxNzk5MzIxMzY0LCJuYmYiOjE3Njc3ODUzNjQsImp0aSI6ImV4dGVybmFsLXNlcnZpY2Uta3ViZXJuZXRlcyIsInNzZC5vcHNteC5pbyI6eyJ0eXBlIjoic2VydmljZS1hY2NvdW50L3YxIiwib3JnSUQiOiI1OWU5NDZhYS00MGJjLTQ3ZjAtYWM5MS0zNGYwN2RkM2QwN2UiLCJzZXJ2aWNlIjoiZXh0ZXJuYWwtc2VydmljZS1rdWJlcm5ldGVzIiwiaW5zdGFuY2UiOiJkODA1MzE0MC03Y2ZmLTQ1ZDYtYTI2MS04ODI1NmE1MjM0MzIifX0.p3bCnPHvn9LOT00mTqCv1i10y9wLXepA_li9L5G5fXjuUF7hXRGoXp1MKfMhuoTsLvO7zrOJFXJ7-ppxTSemfDheQmUDDyLPZE7mQcWKe8cbPY_j-elWAA1qMTvXz9ukpWb5VS949ZL1aPTDZV134w2wADsXNeF5K-GDoBfD99bLEroalibym0SOyLc6aKnVKVdYrphEZboRbA0lGCZvsyUmKXja9ENpOncwyZU4uqydEBOd-dazOcMZJj9vIv8gHpBlq2ZwbVxWeSFJyyYF9sK-d5iAFcgxboWY5f2ADTkrsNO_RxZWh8ZO4D266ajR-0kiOfxYM2KXL6hGQc0xtQ
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubescape-service-test
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ssd
+      component: kubescape-service
+  template:
+    metadata:
+      labels:
+        app: ssd
+        component: kubescape-service
+    spec:
+      volumes:
+        - name: secret-volume
+          secret:
+            secretName: kubeconfig-secret-opensaas-poc #Update this to the secret that contains the kubeconfig 
+            items:
+            - key: ssd-intern.config #Update this to the key in the secret that points to the kubeconfig 
+              path: kubeconfig.yaml
+        - name: ssdsecret
+          secret:
+            secretName: kubescapesecret-test
+            items:
+              - key: kubescapeJwtToken
+                path: ssdsecret/jwtToken
+        - name: scanresult
+        - name: kubescape-service-volume
+          configMap:
+            name: kubescape-service-test
+            items:
+              - key: kubescape-service.yaml
+                path: kubescape-service.yaml
+            defaultMode: 420
+      containers:
+        - name: kubescape-service
+          image: quay.io/opsmxpublic/kubescape-service:v0.0.1
+          volumeMounts:
+            - name: secret-volume
+              mountPath: /app/configs/
+            - name: kubescape-service-volume
+              mountPath: /app/config/kubescape-service.yaml
+              subPath: kubescape-service.yaml
+            - name: scanresult
+              mountPath: /app/scanFiles
+            - name: ssdsecret
+              readOnly: true
+              mountPath: /app/secrets/
+---
+

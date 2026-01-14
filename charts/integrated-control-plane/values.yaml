@@ -1,0 +1,56 @@
+provisioner:
+  image:
+    repository: provisioner-service
+    tag: latest
+    pullPolicy: IfNotPresent # Set to Always if pushing to a registry
+  service:
+    type: LoadBalancer
+    port: 80
+    targetPort: 4000
+  replicaCount: 1
+
+opensaas:
+  enabled: true
+  image:
+    repository: opensaas-app
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: LoadBalancer
+    port: 80
+    targetPort: 3000
+  env:
+    jwtSecret: "changeme-in-production-please"
+    waspServerUrl: "http://localhost:3000"
+    waspWebClientUrl: "http://localhost:3000"
+
+postgresql:
+  enabled: true
+  auth:
+    username: postgres
+    password: password123
+    database: opensaas
+  primary:
+    service:
+      ports:
+        postgresql: 5432
+
+# Seed SSD Instance (Initial Tenant)
+seedInstance:
+  enabled: true
+  name: "demo-tenant"
+  # Use the minimal values by default for the seed instance
+  ssd:
+    global:
+      ssdUI:
+        host: "demo.ssd-uat.opsmx.org"
+      gkeworkload: false
+      certManager:
+        installed: true
+    # Disable HA and other heavy features for the seed instance
+    dgraph:
+      HA:
+        enabled: false
+    ssdgate:
+      installDex: false
+

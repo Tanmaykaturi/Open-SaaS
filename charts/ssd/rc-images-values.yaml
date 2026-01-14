@@ -1,0 +1,84 @@
+imageCredentials:
+  repoUrl: docker.io
+  # Update this is using a private repo such as ACR, ECR, GCR, JFrog, etc.
+  registry: opsmx11
+
+aishield:
+  image:
+    tag: "2025-11-00"
+
+artifactscan:
+  image:
+    tag: "6682eea-401"
+
+dlvs:
+  image:
+    tag: "b5b8de1-2"
+
+kubescape:
+  image:
+    tag: "5638e51-1"
+
+licensegenerator:
+  image:
+    tag: "0b6fced-3"
+
+mobsf:
+  image:
+    tag: "v4.1.3"
+
+projectmonitor:
+  image:
+    tag: "038382c-105"
+
+snykmonitor:
+  image:
+    tag: "67c2de3-12"
+
+sourcescan:
+  image:
+    tag: "f47c02b-102"
+
+supplychainapi:
+  image:
+    tag: "0456df8-1629"
+
+supplychainpreprocessor:
+  image:
+    tag: "8998b83-222"
+
+ssdauditservice:
+  image:
+    tag: "772b1cd-20"
+
+ssdgate:
+  image:
+    repository: ssd-gate
+    tag: "346124f-216"
+
+ssdopa:
+  image:
+    tag: "76cf045-341"
+
+ssdrescheduler:
+  image:
+    tag: "b582237-20"
+
+tokenmachine:
+  image:
+    tag: "99eb752-36"
+
+toolchain:
+  image:
+    tag: "4f115ce3-428"
+
+ui:
+  image:
+    tag: "8938771-589"
+  serviceAnnotations:
+    awsAnnotationsGo: HERE
+
+zap:
+  image:
+    repository: zap
+    tag: "2024-12-00"

@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-app
+  labels:
+    app: {{ .Release.Name }}-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-app
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-app
+    spec:
+      containers:
+        - name: app
+          image: "{{ .Values.opensaas.image.repository }}:{{ .Values.opensaas.image.tag }}"
+          imagePullPolicy: {{ .Values.opensaas.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: DATABASE_URL
+              # Construct connection string for Bitnami Postgres
+              value: "postgresql://{{ .Values.postgresql.auth.username }}:{{ .Values.postgresql.auth.password }}@{{ .Release.Name }}-postgresql:5432/{{ .Values.postgresql.auth.database }}"
+            - name: PROVISIONER_URL
+              value: "http://{{ .Release.Name }}-provisioner:4000"
+            - name: JWT_SECRET
+              value: {{ .Values.opensaas.env.jwtSecret | quote }}
+            - name: WASP_SERVER_URL
+              value: {{ .Values.opensaas.env.waspServerUrl | quote }}
+            - name: WASP_WEB_CLIENT_URL
+              value: {{ .Values.opensaas.env.waspWebClientUrl | quote }}

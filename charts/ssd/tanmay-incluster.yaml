@@ -1,0 +1,106 @@
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kubernetes-detector-tanmay
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kubernetes-detector-tanmay
+rules:
+- apiGroups: [""]
+  resources: ["pods", "namespaces", "nodes"]
+  verbs: ["get", "watch", "list"]	
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kubernetes-detector-tanmay
+subjects:
+- kind: ServiceAccount
+  name: kubernetes-detector-tanmay
+  namespace: opensaas-poc #update the namespace value where the service is being installed
+roleRef:
+  kind: ClusterRole
+  name: kubernetes-detector-tanmay
+  apiGroup: rbac.authorization.k8s.io
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubernetes-detector-tanmay
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kubernetes-detector-tanmay
+  template:
+    metadata:
+      labels:
+        app: kubernetes-detector-tanmay
+    spec:
+      containers:
+      - env:
+        - name: INCLUSTER
+          value: INCLUSTER
+        - name: SSD_API_URL
+          value: https://opensaas-poc.ssd-uat.opsmx.org/ssdservice/v1/ssd-kubernetes-info
+        - name: LOG_LEVEL
+          value: debug
+        image: quay.io/opsmxpublic/kubernetes-detector:v1.0.3
+        imagePullPolicy: IfNotPresent
+        name: main
+        resources:
+          limits:
+            cpu: "1"
+            memory: 50Mi
+          requests:
+            cpu: 100m
+            memory: 10Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsNonRoot: true
+          seccompProfile:
+            type: RuntimeDefault
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /app/secrets/
+          name: ssdtoken
+          readOnly: true
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      serviceAccount: kubernetes-detector-tanmay
+      serviceAccountName: kubernetes-detector-tanmay
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - name: ssdtoken
+        secret:
+          defaultMode: 420
+          secretName: kubedetector-tanmay
+---
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: kubedetector-tanmay
+type: Opaque
+stringData:
+  config.yaml: |
+    token: eyJhbGciOiJSUzI1NiIsImtpZCI6ImNhZTA0YzI1LTJiZDktNDhhMC1hM2RhLTVjYjM0MjBjNzQ2ZSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJPcHNNeCIsImF1ZCI6WyJzc2Qub3BzbXguaW8iXSwiZXhwIjoxNzk5MzE5NzQ2LCJuYmYiOjE3Njc3ODM3NDYsImp0aSI6ImV4dGVybmFsLXNlcnZpY2Uta3ViZXJuZXRlcyIsInNzZC5vcHNteC5pbyI6eyJ0eXBlIjoic2VydmljZS1hY2NvdW50L3YxIiwib3JnSUQiOiI1OWU5NDZhYS00MGJjLTQ3ZjAtYWM5MS0zNGYwN2RkM2QwN2UiLCJzZXJ2aWNlIjoiZXh0ZXJuYWwtc2VydmljZS1rdWJlcm5ldGVzIiwiaW5zdGFuY2UiOiJhODI3YTk4Ny0zMTllLTQyMjItOTM2Mi1lZTVmNzRlNTM5MTYifX0.EA3qPdZQWmHbgkj7Cai6VE_K7bdUoW11Q74__yr_GJ4VR0UPqZ7zg8HDBojO-3G7mXNhxvcUKhc5h-kmxMHXT2kcTHFTdS99aLXCor2auVIaI3s_Dsj4TsFaL10PAPFw9q8JJ668qC3x12Pi9Iwfhum0rueSc2T8aO3BWpSe6xcdnLdEX9z755VyF-_4Nfgd-Dz7h7TptfHP8Skh5sXf4076oDgMGW2XxImOwUEfguOYqxIo6C7zldGK0B8OZRQQtWu-n_lmjWKp2fm3fRmpR0nwMLTB1Ct05Wa9_qIdWuVncu8UbGj3uSzILhETFtHfJpoc2rFWMf5Rf2qIHRn0vQ
+    namespacesToAllow: #edit this to scan multiple namespaces
+    - pmalpha
+    excludeImages: #edit this to provide a list of images to ignore
+    - docker.io/library/nginx
+
+---
+
